@@ -6,7 +6,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(SystemCLanguage CONFIG REQUIRED HINTS /opt/systemc)
+set(VCML_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vcml" CACHE PATH "Path to VCML source")
+set(VCML_CMAKE_DIR "${VCML_SRC_DIR}/cmake" CACHE PATH "Path to VCML CMake modules")
+set(MWR_HOME "${VCML_SRC_DIR}/build/mwr-src" CACHE PATH "Path to MWR source")
+set(SYSTEMC_HOME "${VCML_SRC_DIR}/build/systemc-src" CACHE PATH "Path to VCML-compatible SystemC source")
+
+list(APPEND CMAKE_MODULE_PATH "${VCML_CMAKE_DIR}")
+include(FindGithubRepo)
+find_package(vcml CONFIG REQUIRED HINTS /usr/local/lib/cmake /opt/vcml/lib/cmake)
 
 add_executable(hello_systemc src/main.cpp)
 target_link_libraries(hello_systemc PRIVATE SystemC::systemc m)
@@ -23,14 +30,5 @@ target_link_libraries(adc_s PRIVATE SystemC::systemc m)
 add_executable(pwm_generator src/pwm_generator.cpp)
 target_link_libraries(pwm_generator PRIVATE SystemC::systemc m)
 
-# --- VCML integration ---
-set(VCML_CMAKE_DIR "/home/amusca/DEV/vcml/cmake" CACHE PATH "Path to VCML CMake modules")
-set(MWR_HOME "/home/amusca/DEV/vcml/build/mwr-src" CACHE PATH "Path to MWR source")
-set(SYSTEMC_HOME "/home/amusca/DEV/vcml/build/systemc-src" CACHE PATH "Path to VCML-compatible SystemC source/install")
-
-list(APPEND CMAKE_MODULE_PATH "${VCML_CMAKE_DIR}")
-include(FindGithubRepo)
-find_package(vcml CONFIG REQUIRED HINTS /opt/vcml/lib/cmake /opt/vcml)
-
-add_executable(pwm_vcml src/pwm_vcml.cpp)
+add_executable(pwm_vcml src/pwm_gen_vcml.cpp)
 target_link_libraries(pwm_vcml PRIVATE vcml)
